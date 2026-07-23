@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insertion Sort Visualizer | Custom Input</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+            background: #0f172a;
+            color: white;
+            min-height: 100vh;
+            padding: 25px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .header h1 {
+            font-size: 42px;
+            color: #a78bfa;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #cbd5e1;
+            font-size: 17px;
+        }
+        
+        .main-layout {
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+        }
+        
+        .left-panel {
+            flex: 1;
+        }
+        
+        .control-panel {
+            background: #1e293b;
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 25px;
+            border: 1px solid #334155;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        .input-section label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+        
+        .input-section input {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #334155;
+            color: white;
+            font-size: 16px;
+        }
+        
+        .input-section input:focus {
+            outline: none;
+            border: 2px solid #38bdf8;
+        }
+        
+        .input-section .hint {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+        
+        button {
+            border: none;
+            padding: 13px 20px;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: 0.3s;
+            background: #38bdf8;
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            background: #0ea5e9;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.5);
+        }
+        
+        button i {
+            margin-right: 8px;
+        }
+        
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            background: #7aa2b8;
+            transform: none;
+        }
+        
+        .start-btn,
+        .pause-btn,
+        .reset-btn,
+        .next-btn,
+        .back-btn {
+            background: #38bdf8;
+        }
+        
+        .speed-box {
+            margin-top: 10px;
+        }
+        
+        .speed-box label {
+            display: block;
+            margin-bottom: 10px;
+            color: #cbd5e1;
+            font-size: 15px;
+        }
+        
+        .speed-box input {
+            width: 100%;
+        }
+        
+        .compare-box {
+            background: #111827;
+            border: 2px solid #334155;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .compare-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #a78bfa;
+        }
+        
+        .compare-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .number-card {
+            width: 110px;
+            height: 110px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: bold;
+            border-radius: 18px;
+            transition: 0.3s;
+            text-align: center;
+        }
+        
+        .card-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+            opacity: 0.8;
+        }
+        
+        .left-number {
+            background: #c084fc;
+            box-shadow: 0 0 15px rgba(192, 132, 252, 0.4);
+        }
+        
+        .right-number {
+            background: #f59e0b;
+        }
+        
+        .arrow {
+            font-size: 35px;
+            color: #38bdf8;
+        }
+        
+        .compare-result {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: #facc15;
+        }
+        
+        .visualizer {
+            background: #111827;
+            border-radius: 18px;
+            padding: 25px;
+            border: 1px solid #334155;
+            overflow-x: auto;
+        }
+        
+        #bars {
+            height: 480px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 14px;
+            min-width: max-content;
+            padding-top: 100px;
+        }
+        
+        .bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        
+        .bar {
+            width: 55px;
+            border-radius: 12px 12px 0 0;
+            background: #38bdf8;
+            transition: background-color 0.2s, transform 0.2s, opacity 0.2s;
+        }
+        
+        .bar-number {
+            margin-top: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .comparing {
+            background: #facc15 !important;
+        }
+        
+        .overwriting {
+            background: #ef4444 !important;
+            animation: pulse 0.4s ease-in-out;
+        }
+        
+        .sorted {
+            background: #22c55e !important;
+        }
+        
+        .floating-memory {
+            position: absolute;
+            top: -90px;
+            background: #c084fc !important;
+            box-shadow: 0 0 15px #a78bfa;
+            border-radius: 12px;
+            z-index: 10;
+        }
+        
+        .floating-label {
+            position: absolute;
+            top: -125px;
+            font-size: 11px;
+            color: #c084fc;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.08);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .right-panel {
+            width: 380px;
+            background: #111827;
+            border-radius: 18px;
+            border: 1px solid #334155;
+            padding: 22px;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .right-panel h2 {
+            color: #a78bfa;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-box {
+            background: #1e293b;
+            padding: 18px;
+            border-radius: 14px;
+            text-align: center;
+        }
+        
+        .stat-title {
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+        /* Complexity Analysis Box - New Addition */
+        
+        .complexity-box {
+            background: #1e293b;
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid #334155;
+            margin-bottom: 25px;
+        }
+        
+        .complexity-header {
+            font-size: 18px;
+            color: #facc15;
+            font-weight: bold;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .case-pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        
+        .case-best {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid #22c55e;
+        }
+        
+        .case-worst {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid #ef4444;
+        }
+        
+        .case-average {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fde047;
+            border: 1px solid #f59e0b;
+        }
+        
+        .math-badge {
+            background: #0f172a;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            margin-top: 8px;
+            color: #38bdf8;
+            border: 1px solid #334155;
+        }
+        
+        .complexity-desc {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        
+        .log-title {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #38bdf8;
+        }
+        
+        .log-box {
+            background: #1e293b;
+            border-radius: 14px;
+            padding: 15px;
+            height: 380px;
+            overflow-y: auto;
+        }
+        
+        .log-item {
+            background: #334155;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            line-height: 1.7;
+            font-size: 15px;
+            border-left: 4px solid #38bdf8;
+        }
+        
+        .floating-controls {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            display: flex;
+            gap: 10px;
+            background: rgba(30, 41, 59, .95);
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid #334155;
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+        }
+        
+        .floating-controls button {
+            width: 50px;
+            height: 50px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #38bdf8;
+        }
+        
+        @media(max-width:1200px) {
+            .main-layout {
+                flex-direction: column;
+            }
+            .right-panel {
+                width: 100%;
+                position: relative;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Insertion Sort Visualizer</h1>
+        <p>Watch how elements overwrite their neighbors while the key value stays safely in memory.</p>
+    </div>
+
+    <div class="main-layout">
+        <div class="left-panel">
+            <div class="control-panel">
+                <div class="input-section">
+                    <label><i class="fa-solid fa-keyboard"></i> Enter Numbers (space separated)</label>
+                    <input type="text" id="arrayInput" placeholder="Example: 12 4 85 23 6 1" value="">
+                    <div class="hint"><i class="fa-regular fa-lightbulb"></i> Type your custom numbers separated by spaces, then click Start or Next!</div>
+                </div>
+                <div class="buttons">
+                    <button id="startBtn" class="start-btn" onclick="startSort()">
+                        <i class="fa-solid fa-play"></i> Start
+                    </button>
+                    <button id="pauseBtn" class="pause-btn" onclick="pauseSort()">
+                        <i class="fa-solid fa-pause"></i> Pause
+                    </button>
+                    <button id="resetBtn" class="reset-btn" onclick="resetArray()">
+                        <i class="fa-solid fa-rotate-left"></i> Reset / Clear
+                    </button>
+                    <button id="nextBtn" class="next-btn" onclick="nextStep()">
+                        <i class="fa-solid fa-forward-step"></i> Next
+                    </button>
+                    <button id="backBtn" class="back-btn" onclick="prevStep()">
+                        <i class="fa-solid fa-backward-step"></i> Back
+                    </button>
+                </div>
+                <div class="speed-box">
+                    <label>
+                        <i class="fa-solid fa-gauge-high"></i> Animation Speed :
+                        <span id="speedValue">27</span>%
+                    </label>
+                    <input type="range" id="speed" min="100" max="1500" value="700">
+                </div>
+            </div>
+
+            <div class="compare-box">
+                <div class="compare-title"><i class="fa-solid fa-microchip"></i> Memory State Tracker</div>
+                <div class="compare-content">
+                    <div class="number-card left-number">
+                        <span id="leftCompare">-</span>
+                        <div class="card-label">Saved Key</div>
+                    </div>
+                    <div class="arrow">↔</div>
+                    <div class="number-card right-number" style="background:#eab308;">
+                        <span id="rightCompare">-</span>
+                        <div class="card-label">Array Item</div>
+                    </div>
+                </div>
+                <div class="compare-result" id="compareText">
+                    Waiting for custom input...
+                </div>
+            </div>
+
+            <div class="visualizer">
+                <div id="bars"></div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <h2><i class="fa-solid fa-chart-line"></i> Sorting Information</h2>
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-title"><i class="fa-solid fa-layer-group"></i> Active Pass (i)</div>
+                    <div class="stat-value" id="pass">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title"><i class="fa-solid fa-eye"></i> Comparisons</div>
+                    <div class="stat-value" id="comparisons">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title"><i class="fa-solid fa-clone"></i> Overwrites/Shifts</div>
+                    <div class="stat-value" id="swaps">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title"><i class="fa-solid fa-gears"></i> Current Action</div>
+                    <div class="stat-value" id="status" style="font-size: 20px;">Empty</div>
+                </div>
+            </div>
+
+            <!-- Complexity Analysis Section Added -->
+            <div class="complexity-box">
+                <div class="complexity-header">
+                    <i class="fa-solid fa-chart-simple"></i> Recurrence & Complexity
+                    <span id="caseBadge" class="case-pill case-average">Analyzing...</span>
+                </div>
+                <div>
+                    <span class="stat-title" style="font-size: 12px;">Recurrence Relation:</span>
+                    <div id="recurrenceFormula" class="math-badge">T(N) = T(N-1) + O(N)</div>
+                </div>
+                <div style="margin-top: 8px;">
+                    <span class="stat-title" style="font-size: 12px;">Time Complexity Bound:</span>
+                    <div id="timeBound" class="math-badge">O(N²)</div>
+                </div>
+                <div id="complexityExplanation" class="complexity-desc">
+                    Analyzing current input array...
+                </div>
+            </div>
+
+            <div class="log-title"><i class="fa-solid fa-list-check"></i> Memory Execution Log</div>
+            <div class="log-box" id="logBox"></div>
+        </div>
+    </div>
+
+    <div class="floating-controls">
+        <button class="start-btn" onclick="startSort()"><i class="fa-solid fa-play"></i></button>
+        <button class="pause-btn" onclick="pauseSort()"><i class="fa-solid fa-pause"></i></button>
+        <button class="back-btn" onclick="prevStep()"><i class="fa-solid fa-backward-step"></i></button>
+        <button class="next-btn" onclick="nextStep()"><i class="fa-solid fa-forward-step"></i></button>
+        <button class="reset-btn" onclick="resetArray()"><i class="fa-solid fa-rotate-left"></i></button>
+    </div>
+
+    <script>
+        let array = [];
+        let steps = [];
+        let stepIndex = -1;
+        let interval = null;
+        let isPlaying = false;
+        let delay = 700;
+
+        const barsContainer = document.getElementById("bars");
+        const arrayInput = document.getElementById("arrayInput");
+        const startBtn = document.getElementById("startBtn");
+        const pauseBtn = document.getElementById("pauseBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const backBtn = document.getElementById("backBtn");
+        const speedSlider = document.getElementById("speed");
+        const speedValueSpan = document.getElementById("speedValue");
+
+        const passSpan = document.getElementById("pass");
+        const comparisonsSpan = document.getElementById("comparisons");
+        const swapsSpan = document.getElementById("swaps");
+        const statusSpan = document.getElementById("status");
+        const logBox = document.getElementById("logBox");
+        const leftCompareDiv = document.getElementById("leftCompare");
+        const rightCompareDiv = document.getElementById("rightCompare");
+        const compareTextSpan = document.getElementById("compareText");
+
+        // Complexity Analysis Elements
+        const caseBadge = document.getElementById("caseBadge");
+        const recurrenceFormula = document.getElementById("recurrenceFormula");
+        const timeBound = document.getElementById("timeBound");
+        const complexityExplanation = document.getElementById("complexityExplanation");
+
+        // Function to analyze the input array and determine Best/Worst/Average case
+        function analyzeComplexityCase(arr) {
+            if (!arr || arr.length === 0) {
+                caseBadge.className = "case-pill case-average";
+                caseBadge.innerText = "Empty Array";
+                recurrenceFormula.innerHTML = "T(0) = O(1)";
+                timeBound.innerHTML = "O(1)";
+                complexityExplanation.innerHTML = "No elements to sort. Enter numbers to see complexity analysis.";
+                return;
+            }
+
+            if (arr.length === 1) {
+                caseBadge.className = "case-pill case-best";
+                caseBadge.innerText = "✨ TRIVIAL ✨ (Single Element)";
+                recurrenceFormula.innerHTML = "T(1) = O(1)";
+                timeBound.innerHTML = "O(1)";
+                complexityExplanation.innerHTML = "Only one element. Already sorted by definition. No comparisons or shifts needed.";
+                return;
+            }
+
+            // Check if array is already sorted (Best Case)
+            let isSorted = true;
+            for (let i = 0; i < arr.length - 1; i++) {
+                if (arr[i] > arr[i + 1]) {
+                    isSorted = false;
+                    break;
+                }
+            }
+
+            // Check if array is reverse sorted (Worst Case)
+            let isReverseSorted = true;
+            for (let i = 0; i < arr.length - 1; i++) {
+                if (arr[i] < arr[i + 1]) {
+                    isReverseSorted = false;
+                    break;
+                }
+            }
+
+            if (isSorted) {
+                // BEST CASE: Already sorted
+                caseBadge.className = "case-pill case-best";
+                caseBadge.innerText = "✨ BEST CASE ✨ (Already Sorted)";
+                recurrenceFormula.innerHTML = "T(N) = T(N-1) + O(1)";
+                timeBound.innerHTML = "<strong style='color:#4ade80'>Ω(N) & O(N)</strong>";
+                complexityExplanation.innerHTML = "📈 The input array is already in non-decreasing order! Each element only needs 1 comparison to confirm its position. No shifts occur. Recurrence solves to T(N) = O(N).";
+            } else if (isReverseSorted) {
+                // WORST CASE: Reverse sorted
+                caseBadge.className = "case-pill case-worst";
+                caseBadge.innerText = "⚠️ WORST CASE ⚠️ (Reverse Sorted)";
+                recurrenceFormula.innerHTML = "T(N) = T(N-1) + O(N)";
+                timeBound.innerHTML = "<strong style='color:#fca5a5'>O(N²)</strong>";
+                complexityExplanation.innerHTML = "📉 The input array is in strictly decreasing order! Each new element must shift through the entire sorted portion. Maximum comparisons and shifts occur. Recurrence solves to T(N) = O(N²).";
+            } else {
+                // AVERAGE CASE: Random order
+                caseBadge.className = "case-pill case-average";
+                caseBadge.innerText = "🔄 AVERAGE CASE (Random Order)";
+                recurrenceFormula.innerHTML = "T(N) = T(N-1) + O(N/2)";
+                timeBound.innerHTML = "<strong style='color:#fde047'>Θ(N²)</strong>";
+                complexityExplanation.innerHTML = "📊 The input array is in random order. On average, each element shifts about half of the sorted subarray. Recurrence solves to T(N) = O(N²) with constant factors.";
+            }
+        }
+
+        function parseArrayFromInput() {
+            let raw = arrayInput.value.trim();
+            if (raw === "") return [];
+            let parts = raw.split(/\s+/);
+            let arr = [];
+            for (let p of parts) {
+                let num = parseInt(p, 10);
+                if (!isNaN(num)) arr.push(num);
+            }
+            return arr;
+        }
+
+        function generateStepsFromArray(arr) {
+            if (!arr || arr.length === 0) return [];
+
+            let working = [...arr];
+            let stepRecorder = [];
+            let totalComparisons = 0;
+            let totalShifts = 0;
+            let n = working.length;
+
+            // Handle the single element edge-case upfront
+            if (n === 1) {
+                stepRecorder.push({
+                    array: [...working],
+                    comparisonsCount: 0,
+                    shiftsCount: 0,
+                    iteration: 0,
+                    keyVal: null,
+                    keyOriginIdx: null,
+                    compareIdx: null,
+                    overwriteIdx: null,
+                    insertedIdx: null,
+                    statusText: "Sorted",
+                    explanation: `Single element array [${working[0]}] is already sorted.`
+                });
+                return stepRecorder;
+            }
+
+            // Initial state for arrays with multiple elements
+            stepRecorder.push({
+                array: [...working],
+                comparisonsCount: 0,
+                shiftsCount: 0,
+                iteration: 1,
+                keyVal: null,
+                keyOriginIdx: null,
+                compareIdx: null,
+                overwriteIdx: null,
+                insertedIdx: null,
+                statusText: "Ready",
+                explanation: `Custom data parsed successfully: [${working.join(', ')}].`
+            });
+
+            for (let i = 1; i < n; i++) {
+                let key = working[i];
+                let j = i - 1;
+
+                // Step 1: Lift key into temporary memory variable
+                stepRecorder.push({
+                    array: [...working],
+                    comparisonsCount: totalComparisons,
+                    shiftsCount: totalShifts,
+                    iteration: i,
+                    keyVal: key,
+                    keyOriginIdx: i,
+                    compareIdx: null,
+                    overwriteIdx: null,
+                    insertedIdx: null,
+                    statusText: "Lifting Key",
+                    explanation: `let key = arr[${i}] (${key}); → Saved value ${key} safely outside the array workspace.`
+                });
+
+                while (j >= 0 && working[j] > key) {
+                    totalComparisons++;
+
+                    // Step 2: Compare working[j] with key
+                    stepRecorder.push({
+                        array: [...working],
+                        comparisonsCount: totalComparisons,
+                        shiftsCount: totalShifts,
+                        iteration: i,
+                        keyVal: key,
+                        keyOriginIdx: i,
+                        compareIdx: j,
+                        overwriteIdx: null,
+                        insertedIdx: null,
+                        statusText: "Comparing",
+                        explanation: `Check condition: Is arr[${j}] (${working[j]}) > key (${key})? Yes.`
+                    });
+
+                    // Step 3: Overwrite! working[j] copies itself into working[j+1]
+                    working[j + 1] = working[j];
+                    totalShifts++;
+
+                    stepRecorder.push({
+                        array: [...working],
+                        comparisonsCount: totalComparisons,
+                        shiftsCount: totalShifts,
+                        iteration: i,
+                        keyVal: key,
+                        keyOriginIdx: i,
+                        compareIdx: null,
+                        overwriteIdx: j + 1,
+                        insertedIdx: null,
+                        statusText: "Overwriting",
+                        explanation: `arr[${j+1}] = arr[${j}]; → Value ${working[j]} overwrites index ${j+1}. Notice duplicate items.`
+                    });
+
+                    j--;
+                }
+
+                if (j >= 0) {
+                    totalComparisons++;
+                    stepRecorder.push({
+                        array: [...working],
+                        comparisonsCount: totalComparisons,
+                        shiftsCount: totalShifts,
+                        iteration: i,
+                        keyVal: key,
+                        keyOriginIdx: i,
+                        compareIdx: j,
+                        overwriteIdx: null,
+                        insertedIdx: null,
+                        statusText: "Bound Found",
+                        explanation: `Check condition: Is arr[${j}] (${working[j]}) > key (${key})? No. Correct target cell calculated.`
+                    });
+                }
+
+                // Step 4: Placement! Dropping key back down into array slot j+1
+                working[j + 1] = key;
+                stepRecorder.push({
+                    array: [...working],
+                    comparisonsCount: totalComparisons,
+                    shiftsCount: totalShifts,
+                    iteration: i,
+                    keyVal: key,
+                    keyOriginIdx: i,
+                    compareIdx: null,
+                    overwriteIdx: null,
+                    insertedIdx: j + 1,
+                    statusText: "Inserting",
+                    explanation: `arr[${j+1}] = key; → Drop saved key (${key}) down to take its correct place at index ${j+1}.`
+                });
+            }
+
+            // Final completion state
+            stepRecorder.push({
+                array: [...working],
+                comparisonsCount: totalComparisons,
+                shiftsCount: totalShifts,
+                iteration: n - 1,
+                keyVal: null,
+                keyOriginIdx: null,
+                compareIdx: null,
+                overwriteIdx: null,
+                insertedIdx: null,
+                statusText: "Sorted",
+                explanation: `🏁 Finished! Custom array completely organized. Final: [${working.join(', ')}].`
+            });
+
+            return stepRecorder;
+        }
+
+        function loadNewArray() {
+            if (interval) clearInterval(interval);
+            isPlaying = false;
+
+            let newArr = parseArrayFromInput();
+
+            // Update Complexity Analysis based on input
+            analyzeComplexityCase(newArr);
+
+            if (newArr.length === 0) {
+                barsContainer.innerHTML = `
+                    <div style="text-align: center; color: #94a3b8; font-size: 16px; margin: auto;">
+                        <i class="fa-solid fa-arrow-up" style="display: block; font-size: 32px; color: #38bdf8; margin-bottom: 12px;"></i>
+                        Awaiting your custom input. Type any space-separated numbers above!
+                    </div>`;
+                statusSpan.innerText = "Empty";
+                leftCompareDiv.innerText = "-";
+                rightCompareDiv.innerText = "-";
+                compareTextSpan.innerText = "Waiting for custom input...";
+                passSpan.innerText = "0";
+                comparisonsSpan.innerText = "0";
+                swapsSpan.innerText = "0";
+                return;
+            }
+
+            array = [...newArr];
+            steps = generateStepsFromArray(array);
+            stepIndex = 0;
+            applyStep(0);
+        }
+
+        function renderBars(step) {
+            barsContainer.innerHTML = "";
+            let arr = step.array;
+            if (!arr || arr.length === 0) return;
+
+            let maxVal = Math.max(...arr, step.keyVal || 0);
+            const minHeight = 40;
+            const maxHeight = 280;
+
+            let dynamicWidth = Math.max(25, Math.min(55, Math.floor(600 / arr.length)));
+
+            for (let i = 0; i < arr.length; i++) {
+                let val = arr[i];
+                let heightRatio = maxVal === 0 ? 0 : val / maxVal;
+                let barHeight = minHeight + heightRatio * maxHeight;
+
+                let wrapper = document.createElement("div");
+                wrapper.className = "bar-wrapper";
+
+                let bar = document.createElement("div");
+                bar.className = "bar";
+                bar.style.height = barHeight + "px";
+                bar.style.width = dynamicWidth + "px";
+
+                let numDisplay = val;
+
+                // Condition 1: If there's only 1 element, show it as green (sorted) right away
+                if (arr.length === 1) {
+                    bar.classList.add("sorted");
+                }
+
+                // Temporary memory overlay setup
+                if (step.keyVal !== null && i === step.keyOriginIdx && step.insertedIdx === null) {
+                    let floatingBar = document.createElement("div");
+                    floatingBar.className = "bar floating-memory";
+                    let keyRatio = maxVal === 0 ? 0 : step.keyVal / maxVal;
+                    floatingBar.style.height = (minHeight + keyRatio * maxHeight) + "px";
+                    floatingBar.style.width = dynamicWidth + "px";
+
+                    let label = document.createElement("div");
+                    label.className = "floating-label";
+                    label.innerText = `Key: ${step.keyVal}`;
+
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(floatingBar);
+                }
+
+                // Dynamic execution color states
+                if (step.overwriteIdx !== null && i === step.overwriteIdx) {
+                    bar.classList.add("overwriting");
+                } else if (step.compareIdx !== null && i === step.compareIdx) {
+                    bar.classList.add("comparing");
+                } else if (step.insertedIdx !== null && i === step.insertedIdx) {
+                    bar.style.background = "#a855f7";
+                }
+
+                // Condition 2: Once the algorithm reaches the absolute last index step, color everything green
+                if (stepIndex === steps.length - 1) {
+                    bar.className = "bar sorted";
+                }
+
+                let numberSpan = document.createElement("div");
+                numberSpan.className = "bar-number";
+                numberSpan.innerText = numDisplay;
+
+                wrapper.appendChild(bar);
+                wrapper.appendChild(numberSpan);
+                barsContainer.appendChild(wrapper);
+            }
+        }
+
+        function updateComparisonPanel(step) {
+            statusSpan.innerText = step.statusText;
+            if (step.keyVal !== null) {
+                leftCompareDiv.innerText = step.keyVal;
+                if (step.compareIdx !== null) {
+                    rightCompareDiv.innerText = step.array[step.compareIdx];
+                    compareTextSpan.innerHTML = `Comparing Key vs Index ${step.compareIdx}`;
+                } else if (step.overwriteIdx !== null) {
+                    rightCompareDiv.innerText = step.array[step.overwriteIdx];
+                    compareTextSpan.innerHTML = `⚠️ Overwrite Action at Index ${step.overwriteIdx}`;
+                } else {
+                    rightCompareDiv.innerText = "-";
+                    compareTextSpan.innerText = "Key isolated inside memory storage variable.";
+                }
+            } else {
+                leftCompareDiv.innerText = "-";
+                rightCompareDiv.innerText = "-";
+                compareTextSpan.innerText = stepIndex === steps.length - 1 ? "Sorting completed!" : "No active key selected.";
+            }
+        }
+
+        function addLogMessage(message) {
+            let logItem = document.createElement("div");
+            logItem.className = "log-item";
+            logItem.innerHTML = `📌 ${message}`;
+            logBox.prepend(logItem);
+            if (logBox.children.length > 25) logBox.removeChild(logBox.lastChild);
+        }
+
+        function applyStep(index) {
+            if (index < 0 || index >= steps.length) return;
+            stepIndex = index;
+            let step = steps[stepIndex];
+
+            passSpan.innerText = step.iteration;
+            comparisonsSpan.innerText = step.comparisonsCount;
+            swapsSpan.innerText = step.shiftsCount;
+
+            renderBars(step);
+            updateComparisonPanel(step);
+            addLogMessage(step.explanation);
+
+            if (stepIndex === steps.length - 1) {
+                isPlaying = false;
+                clearInterval(interval);
+            }
+        }
+
+        function nextStep() {
+            let currentInput = parseArrayFromInput();
+            if (currentInput.length > 0 && steps.length === 0) {
+                loadNewArray();
+                return;
+            }
+            pauseSort();
+            if (stepIndex + 1 < steps.length) applyStep(stepIndex + 1);
+        }
+
+        function prevStep() {
+            pauseSort();
+            if (stepIndex - 1 >= 0) applyStep(stepIndex - 1);
+        }
+
+        function startSort() {
+            let currentInput = parseArrayFromInput();
+            if (currentInput.length === 0) {
+                alert("Please enter space-separated numbers first!");
+                return;
+            }
+            if (steps.length === 0) {
+                loadNewArray();
+            }
+            if (isPlaying) return;
+            if (stepIndex >= steps.length - 1) stepIndex = 0;
+            isPlaying = true;
+            interval = setInterval(() => {
+                if (stepIndex + 1 < steps.length) {
+                    applyStep(stepIndex + 1);
+                } else {
+                    pauseSort();
+                }
+            }, delay);
+        }
+
+        function pauseSort() {
+            clearInterval(interval);
+            isPlaying = false;
+            statusSpan.innerText = "Paused";
+        }
+
+        function resetArray() {
+            arrayInput.value = "";
+            logBox.innerHTML = "";
+            steps = [];
+            loadNewArray();
+        }
+
+        speedSlider.addEventListener("input", () => {
+            let val = parseInt(speedSlider.value);
+            speedValueSpan.innerText = Math.floor(((1500 - val) / 1400) * 100);
+            delay = val;
+            if (isPlaying) {
+                pauseSort();
+                startSort();
+            }
+        });
+
+        window.addEventListener("load", loadNewArray);
+        arrayInput.addEventListener("input", () => {
+            let newArr = parseArrayFromInput();
+            analyzeComplexityCase(newArr);
+            loadNewArray();
+        });
+    </script>
+</body>
+
+</html>
